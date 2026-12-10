@@ -1,4 +1,8 @@
 # Outpayce Checkout SDK - Release Notes
+### 7.4.0 - Supported until May 2027
+- Added new logo for CIB, Algerie Poste.
+- **PayPal SDK Integration**: Added support of PayPal payment through PayPal SDK for an integrated (no redirection) experience. The SDK now provides `createPayPalButton()` and `createPayPalPayLaterButton()` methods that return PayPal and Pay Later button elements. Each button is created independently based on their eligibility. Pay Later messaging is also possible via the `createPayPalMessages(options?)` method, which returns a promotional financing element to display to buyers.
+
 ### 7.3.1 - Supported until May 2027
 - Added new vendor logo for Alipay+.
 - Small 3DS Direct api enhancements
@@ -11,11 +15,11 @@
 ### 7.2.0 - Supported until May 2027
 - **Google Pay Price Breakdown**: The Google Pay `paymentRequest` option now supports `displayItems` and `totalPriceLabel`, allowing integrators to display a price breakdown (e.g. line items, taxes, discounts) and a custom total label on the Google Pay Payment Sheet. Refer to the SDK Userguide for more details.
 - Added the possibility to customize the digit at which the bin call is triggered when entering a card - Contact our payment implementation team to enable it.
+- Introduced shadow partner for fraud via the `shadowPartner` profile setting, supporting two fraud scripts that share the same session ID (currently limited to Riskified).
 
 ### 7.1.0 - Supported until May 2027
 - Updated MTN logo.
 - Fixed minor bug that invalidates the credit card form when a billing address is entered and a payment fails, followed by a page refresh.
-
 
 ### 7.0.1 - Supported until May 2027
 - Fix minor bug about displaying error message
@@ -57,6 +61,7 @@
 ### 5.7.0 - Supported until 19 May 2026
 - `createApplePayButton()` and `createGooglePayButton()` will now by default use the sdk language passed at initialisation. It can still be changed at call time through function parameters (cf userguide).
 - Updated Songbird JavaScript solution to comply with PCI DSS v.4 requirements as per Cardinal guidelines
+- Added support for all flavours of Google Pay (Crypto3DS + PAN_ONLY transactions)
 
 ### 5.6.3 - Supported until 19 May 2026
 - Added new vendor logo for Tamara.
@@ -83,7 +88,7 @@
   - Payment Method: Benefit, Meeza, Naps, Omannet, Online bank transfer, SiD, Thunes Bank Transfer, Thunes Gift Card , InstallmentPayment, UPI QR
 
 ### 5.4.1 - Supported until 19 May 2026
-- Fixed GooglePay integration: read merchantId from the profile and send it to Google in  production environment.
+- Fixed GooglePay integration: read merchantId from the profile and send it to Google in  production environment
 
 ### 5.4.0 - Supported until 19 May 2026
 - Added support for PayNow and PayTo payment methods
@@ -117,7 +122,7 @@
 ### 5.0.0 - Supported until 19 May 2026
 - Migrated to angular 19
 - Wallet Login Page: The wallet login page is now controlled by SDK Option showWalletLoginScreen.
-  - Added the ability for SDK user to set Wallet Information like accountnumber,balance and pin through a helper function. 
+  - Added the ability for SDK user to set Wallet Information like accountnumber,balance and pin through a helper function.
 - Enhanced onError callback to support Wallet related errors.
 - Enhanced Action `travelcredit` by retrieving the details of wallet via just the account number.
 
@@ -130,7 +135,7 @@
 ### 4.7.0 - Supported until 15 May 2025
 - New Logos Added:
   - Payment Methods: qr , mobilebanking, installment, ewallet  payment
-    
+
 ### 4.6.0 - Supported until 15 May 2025
 - Added  `cardholderNameRegex` option
 
@@ -144,23 +149,23 @@
 - New Logos Added: Korean AMOP, EMIS, SEMIS
 
 ### 4.4.1 - Supported until 15 May 2025
-- New Logos Added: 
+- New Logos Added:
   - Payment Methods: Oney, Wafacash, Fatourati
 
 ### 4.4.0 - Supported until 15 May 2025
 - Added the ability for users to customize URLs for better connectivity and flexibility with the checkout system.
 - Added New Payment Method:
   - South Korean Payment Methods
-- New Logos Added: 
+- New Logos Added:
   - Payment Methods: Airtel, MTN, Paga, T Money, Tigo Cash, UBA, Vodafone.
 
 ### 4.3.1 - Supported until 15 May 2025
-- Fix some bugs on contact form : 
+- Fix some bugs on contact form :
   - Prefilled phone number was not correctly validated.
   - Some countries phone formats were erroneously validated.
 
 ### 4.3.0 - Deprecated due to a bug on contact form - Please use 4.3.1
-- New Logos Added: 
+- New Logos Added:
   - Payment Methods: OSB, FPS, CliQ, GIP, Pix.
 - Contact-Form Enhancements:
   - Added support for prefered countries.
