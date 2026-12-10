@@ -123,13 +123,13 @@ With these very few steps you can collect payments in your web application:
 Include the following scripts and CSS in your web page.
 
 ```HTML
-<script src="https://prd.payment.amadeus.com/checkout/sdk/7.3.1/sdk-es2022.js" integrity="sha384-qNrP0ioUHFefO8TRRqv3VR1eRqE7FR/ERRM+zpjyV/OPSmaU/x6KRybJ2iKWT8le" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="https://prd.payment.amadeus.com/checkout/sdk/7.3.1/sdk.css" integrity="sha384-UllymVRYIljeXwI0hy6AyiCHNb9pHV/7SV3yASh9ThvMoyYf8QhHaDMYYN/wcqDK" crossorigin="anonymous">
+<script src="https://prd.payment.amadeus.com/checkout/sdk/7.4.0/sdk-es2022.js" integrity="sha384-+0vLOQ8isdH/KMTducIg5jpj6/itKpbJrghWHGaxuMo6isPRkNfiDR02cU4y8i/6" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://prd.payment.amadeus.com/checkout/sdk/7.4.0/sdk.css" integrity="sha384-UllymVRYIljeXwI0hy6AyiCHNb9pHV/7SV3yASh9ThvMoyYf8QhHaDMYYN/wcqDK" crossorigin="anonymous">
 ```
 
 If your website is based on Angular Material, you can use this alternate CSS file, that is lighter as it doesn't contain Material rules:
 ```HTML
-<link rel="stylesheet" href="https://prd.payment.amadeus.com/checkout/sdk/7.3.1/sdk-no-material.css" integrity="sha384-X3kDRaqqSJmv86WyKNWaYsK19nAaXeO4wZmacpMwGeh6xrdvBt9bIqSVok5kbTzi" crossorigin="anonymous">
+<link rel="stylesheet" href="https://prd.payment.amadeus.com/checkout/sdk/7.4.0/sdk-no-material.css" integrity="sha384-X3kDRaqqSJmv86WyKNWaYsK19nAaXeO4wZmacpMwGeh6xrdvBt9bIqSVok5kbTzi" crossorigin="anonymous">
 ```
 
 If the Checkout SDK components are inserted inside a shadow DOM, the above CSS file will have to be inserted in the corresponding ShadowRoots instead.
@@ -743,6 +743,114 @@ Google Pay buttons can be customized by passing `GooglePaymentButtonOptions` as 
 
 Please note that for some alternative payment methods, the payment component is empty. As soon as they are selected, the status ot the form will be set to valid, and you will be able to call `AmadeusCheckout.pay()` to trigger the payment.
 
+__*Integrating the PayPal Button*__
+
+For payments with PayPal, once PayPal is received as one of the MOPs in the `onReady` callback, you can create and append the PayPal buttons when the user selects PayPal as their payment method.
+
+The SDK provides three methods:
+
+- __*AmadeusCheckout.createPayPalButton(mopId, onButtonClick)*__ — Creates the standard PayPal button element.
+- __*AmadeusCheckout.createPayPalPayLaterButton(mopId, onButtonClick)*__ — Creates the PayPal Pay Later button element.
+- __*AmadeusCheckout.createPayPalMessages(options?)*__ — Creates the PayPal Pay Later messaging element.
+
+```Javascript
+let checkout = new AmadeusCheckout(SDKConfiguration);
+
+// HTML element for pay buttons — holds pay-buttons depending on method of payment (custom button for card, or branded PayPal buttons)
+const container = document.getElementById('pay-buttons');
+
+// Create PayPal button
+const paypalButton = checkout.createPayPalButton(mopId, onButtonClick);
+if (paypalButton) {
+  container.appendChild(paypalButton);
+}
+
+// Create Pay Later button
+const payLaterButton = checkout.createPayPalPayLaterButton(mopId, onButtonClick);
+if (payLaterButton) {
+  container.appendChild(payLaterButton);
+}
+
+// Create Pay Later messaging
+const messagesElement = await checkout.createPayPalMessages({
+  logoType: 'MONOGRAM',
+  logoPosition: 'LEFT',
+  textColor: 'BLACK'
+});
+if (messagesElement) {
+  container.appendChild(messagesElement);
+}
+```
+
+The `createPayPalButton` and `createPayPalPayLaterButton` methods take the following parameters:
+- `mopId`: String. The ID of the PayPal payment method (received in `onReady`).
+- `onButtonClick`: Function. Callback function executed when the button is clicked.
+
+They return an `HTMLElement` if the funding source is eligible, or `null` otherwise.
+
+The `createPayPalMessages` method accepts an optional `options` parameter to customize the messaging appearance. It returns a `Promise` that resolves to an `HTMLElement` with the Pay Later messaging, or `null` if not available. The amount and currency are sourced automatically from the session data.
+
+|Option|Type|Values|Default|
+|---|---|---|---|
+|`logoType`|String|`'WORDMARK'`, `'MONOGRAM'`, `'TEXT'`|`'WORDMARK'`|
+|`logoPosition`|String|`'LEFT'`, `'RIGHT'`, `'TOP'`, `'INLINE'`|`'LEFT'`|
+|`textColor`|String|`'BLACK'`, `'WHITE'`, `'MONOCHROME'`|`'BLACK'`|
+|`presentationMode`|String|`'AUTO'`, `'MODAL'`, `'POPUP'`, `'REDIRECT'`|`'AUTO'`|
+
+All options are optional — omitted properties use PayPal SDK defaults shown above.
+
+**Important Notes:**
+- Each button renders independently — one may be eligible while the other is not.
+- The buttons and messaging should be removed from the DOM when the user switches to a different payment method.
+
+**Button Customization**
+
+PayPal buttons are web components and can be customized via HTML attributes and CSS custom properties set directly on the returned element:
+
+|Attribute|Type|Description|
+|---|---|---|
+|`type`|String|Button label: `'pay'`, `'checkout'`, `'buynow'`, `'subscribe'`|
+|`class`|String|Button color scheme: `'paypal-gold'`, `'paypal-blue'`, `'paypal-white'`|
+
+|CSS Custom Property|Description|
+|---|---|
+|`--paypal-button-border-radius`|Custom border radius (e.g., `4px`, `20px`, `50px`)|
+
+```Javascript
+const paypalButton = checkout.createPayPalButton(mopId, onButtonClick);
+if (paypalButton) {
+  paypalButton.setAttribute('class', 'paypal-blue');
+  paypalButton.setAttribute('type', 'pay');
+  paypalButton.style.setProperty('--paypal-button-border-radius', '20px');
+  container.appendChild(paypalButton);
+}
+```
+
+**Pay Later Messaging Customization**
+
+The `<paypal-message>` element supports the following CSS custom properties:
+
+|CSS Custom Property|Description|Default|
+|---|---|---|
+|`--paypal-message-font-size`|Font size (clamped 10px–16px)|`14px`|
+|`--paypal-message-text-align`|Text alignment: `left`, `right`, `center`|`left`|
+
+The messaging element supports dynamic amount updates:
+
+```Javascript
+const messagesElement = await checkout.createPayPalMessages({
+  logoType: 'MONOGRAM',
+  logoPosition: 'LEFT',
+  textColor: 'BLACK',
+  presentationMode: 'MODAL'
+});
+if (messagesElement) {
+  messagesElement.style.setProperty('--paypal-message-font-size', '12px');
+  container.appendChild(messagesElement);
+}
+```
+
+
 ### Step 4: Currency conversion (if applicable)
 
 If a currency conversion offer is available (refer to `mcpOffers` field in `onChange` callback), the following function can be called to set the target currency:
@@ -895,6 +1003,7 @@ If the provider is different from the three currently supported by the SDK, you 
 | Amop                   | `undefined`                  | This type is used for alternative payment methods that are not yet known by Checkout SDK. The `name` attribute can be used as alternative identifier. |
 | Amop2C2PInstallment    | 2C2P Installment Payment     | Installment Payment Processed by PSP 2C2P                                                                                                             |
 | AmopAirtel             | Airtel                       |                                                                                                                                                       |
+| AmopAlgeriePoste       | Algerie Poste                |                                                                                                                                                       |
 | AmopAlipay             | Alipay                       |                                                                                                                                                       |
 | AmopAlipayPlus         | Alipay+                      |                                                                                                                                                       |
 | AmopAlma               | Alma                         |                                                                                                                                                       |
@@ -908,6 +1017,7 @@ If the provider is different from the three currently supported by the SDK, you 
 | AmopBoost              | Boost                        |                                                                                                                                                       |
 | AmopCartesBancaires    | Cartes Bancaires             |                                                                                                                                                       |
 | AmopChequeVacance      | Cheque Vacance               |                                                                                                                                                       |
+| AmopCib                | CIB                          |                                                                                                                                                       |
 | AmopCimbclicks         | CIMB Clicks                  |                                                                                                                                                       |
 | AmopCimbniaga          | CIMB Niaga                   |                                                                                                                                                       |
 | AmopClearpay           | Clearpay                     |                                                                                                                                                       |
